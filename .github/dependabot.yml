@@ -1,0 +1,7 @@
+# Sabitlenmiş (SHA) GitHub Actions sürümleri için haftalık güncelleme önerisi.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
