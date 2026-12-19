@@ -1,0 +1,107 @@
+# ZeroHour: resmi CVE akışını 15 dakikada bir tarar, siteyi yayımlar.
+# Kaynak kod gizli depodadır (zerohour-core); bu depo yalnızca çalıştırır ve siteyi barındırır.
+# Herkese açık depoda Actions dakikaları ücretsizdir. Loglar herkese açıktır: gizli değerler loga yazılmaz.
+name: zerohour
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"   # :00 yoğunluğundan uzak; GitHub zamanlanmış işleri birkaç dakika geç başlatabilir
+    - cron: "17 3 1 * *"           # ayda bir: açık depoda etkinlik (60 gün commit olmazsa GitHub zamanlamayı durdurur)
+  workflow_dispatch: {}
+
+permissions: {}   # varsayılan hiçbir izin yok; her iş yalnızca gerekenini ister
+
+concurrency:
+  group: zerohour
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: github.event.schedule != '17 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      HAS_CORE: ${{ secrets.CORE_TOKEN != '' }}
+    outputs:
+      ready: ${{ steps.done.outputs.ready }}
+    steps:
+      - name: Kurulum kontrolü
+        if: env.HAS_CORE != 'true'
+        run: echo "::notice::CORE_TOKEN gizli değişkeni yok; tarama atlandı (README > Kurulum)."
+      - name: Kaynak kodu al (gizli depo)
+        if: env.HAS_CORE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/zerohour-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: env.HAS_CORE == 'true'
+        with:
+          python-version: "3.12"
+      - name: Testler
+        if: env.HAS_CORE == 'true'
+        working-directory: core
+        run: |
+          python -m pip install -q --disable-pip-version-check --require-hashes --no-deps -r requirements-dev.txt
+          python -m pytest -q
+      - name: Tara ve siteyi üret
+        if: env.HAS_CORE == 'true'
+        working-directory: core
+        env:
+          GITHUB_TOKEN: ${{ github.token }}                      # PoC araması, GHSA, depo kontrolü (salt okunur API)
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}  # isteğe bağlı
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}      # isteğe bağlı
+          RADAR_WATCHLIST: ${{ secrets.RADAR_WATCHLIST }}        # isteğe bağlı; siteye ve loga yazılmaz
+        run: |
+          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          python -m radar run --out "$GITHUB_WORKSPACE/_site"
+      - name: Durumu kaydet (gizli depo)
+        if: env.HAS_CORE == 'true'
+        working-directory: core
+        run: |
+          git config user.name "zerohour[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state data
+          if [ -d articles ]; then git add articles; fi
+          if ! git diff --cached --quiet; then
+            git commit -q -m "scan: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+            git push -q
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: env.HAS_CORE == 'true'
+        with:
+          path: _site
+      - id: done
+        if: env.HAS_CORE == 'true'
+        run: echo "ready=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: scan
+    if: needs.scan.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  keepalive:
+    if: github.event.schedule == '17 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          git config user.name "zerohour[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q --allow-empty -m "keepalive: $(date -u +%Y-%m)"
+          git push -q
