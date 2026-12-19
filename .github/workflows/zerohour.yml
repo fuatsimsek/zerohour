@@ -6,7 +6,12 @@ on:
   schedule:
     - cron: "4,19,34,49 * * * *"   # :00 yoğunluğundan uzak; GitHub zamanlanmış işleri birkaç dakika geç başlatabilir
     - cron: "17 3 1 * *"           # ayda bir: açık depoda etkinlik (60 gün commit olmazsa GitHub zamanlamayı durdurur)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Tarama yapma; Telegram'a örnek bildirim gönder"
+        type: boolean
+        default: false
 
 permissions: {}   # varsayılan hiçbir izin yok; her iş yalnızca gerekenini ister
 
@@ -16,7 +21,7 @@ concurrency:
 
 jobs:
   scan:
-    if: github.event.schedule != '17 3 1 * *'
+    if: github.event.schedule != '17 3 1 * *' && inputs.test_telegram != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -105,3 +110,29 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q --allow-empty -m "keepalive: $(date -u +%Y-%m)"
           git push -q
+
+  telegram-test:
+    if: inputs.test_telegram == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Kaynak kodu al (gizli depo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/zerohour-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Örnek bildirim gönder
+        working-directory: core
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          python -m radar test-telegram
