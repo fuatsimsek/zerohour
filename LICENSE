@@ -1,0 +1,11 @@
+Copyright (c) 2026 Fuat Şimşek. Tüm hakları saklıdır. / All rights reserved.
+
+Bu yazılımın kaynak kodu, sahibinin yazılı izni olmadan kopyalanamaz, değiştirilemez,
+dağıtılamaz, yayımlanamaz, alt lisanslanamaz veya satılamaz.
+
+The source code of this software may not be copied, modified, distributed, published,
+sublicensed or sold without the prior written permission of the owner.
+
+Üçüncü taraf veriler kendi koşullarına tabidir: CVE® kayıtları (CVE Program Terms of Use),
+CISA KEV ve SSVC, FIRST EPSS, nomi-sec/PoC-in-GitHub, trickest/cve, Exploit-DB,
+Metasploit Framework, ProjectDiscovery nuclei-templates, GitHub Advisory Database.
