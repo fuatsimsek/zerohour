@@ -1,0 +1,37 @@
+
+:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--card:#161b22;--line:#30363d;--acil:#ff6b6b;--yuksek:#f5a623;--izle:#58a6ff;--a:#79c0ff;
+--kev:#c084fc;--poc:#ff8c42;--msf:#ef4444;--nuc:#22c55e;--fix:#14b8a6}
+@media (prefers-color-scheme: light){:root{--bg:#f6f8fa;--fg:#1f2328;--mut:#59636e;--card:#fff;--line:#d1d9e0;--a:#0969da}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 40px}a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.55rem;line-height:1.25;margin:.4em 0}h2{font-size:1.2rem;margin-top:1.8em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3{font-size:1.05rem}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.1rem;color:var(--fg)}.nav{display:flex;gap:14px;font-size:.92rem;align-items:center}
+.lang{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.mut{color:var(--mut);font-size:.9rem}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font-size:1.35rem}.stat span{color:var(--mut);font-size:.82rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 6px}
+.tools input{flex:1;min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:.95rem}
+.tools button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:.88rem}
+.tools button.on{background:var(--a);color:#0d1117;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;border-left:5px solid var(--izle)}
+.card.acil{border-left-color:var(--acil)}.card.yuksek{border-left-color:var(--yuksek)}.card h3{margin:.35em 0;font-size:1.02rem}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;margin:0 6px 4px 0;color:#111;letter-spacing:.02em}
+.badge.acil{background:var(--acil)}.badge.yuksek{background:var(--yuksek)}.badge.izle{background:var(--izle)}.badge.kev{background:var(--kev)}
+.badge.poc{background:var(--poc)}.badge.msf{background:var(--msf);color:#fff}.badge.nuc{background:var(--nuc)}.badge.fix{background:var(--fix)}
+.score{float:right;font-weight:800;font-size:1.1rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+table.facts{border-collapse:collapse;width:100%;margin:12px 0}table.facts th,table.facts td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.facts th{width:40%;color:var(--mut);font-weight:600}
+blockquote{margin:8px 0;padding:10px 14px;background:var(--card);border-left:3px solid var(--mut);border-radius:6px;overflow-wrap:anywhere}
+.toc{font-size:.9rem;margin:10px 0;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.cmd{display:flex;gap:8px;align-items:center;background:#0b0f14;color:#e6edf3;border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto}
+.cmd code{flex:1;white-space:pre;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.copy{border:1px solid #444;background:#1f2937;color:#e6edf3;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:.8rem}
+.lbl{font-size:.8rem;color:var(--mut);margin-top:6px}ul.pkgs li{margin-bottom:10px}ol.steps li,ul.todo li{margin:5px 0}
+.warn{background:#3b1d1d;color:#ffd7d7;border-radius:8px;padding:8px 12px;font-size:.9rem}
+@media (prefers-color-scheme: light){.warn{background:#ffebe9;color:#82071e}}
+.foot{color:var(--mut);font-size:.83rem;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}li{overflow-wrap:anywhere}
+table.list{width:100%;border-collapse:collapse;font-size:.9rem}table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+[hidden]{display:none!important}
