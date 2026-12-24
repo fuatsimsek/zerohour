@@ -72,7 +72,13 @@ jobs:
           if [ -d articles ]; then git add articles; fi
           if ! git diff --cached --quiet; then
             git commit -q -m "scan: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
-            git push -q
+            # Tarama sürerken depoya başka bir commit girdiyse: üstüne taşı ve yeniden dene.
+            for i in 1 2 3; do
+              git push -q && exit 0
+              git pull -q --rebase || { git rebase --abort || true; }
+              sleep $((i * 5))
+            done
+            echo "::error::Durum gizli depoya yazılamadı"; exit 1
           fi
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: env.HAS_CORE == 'true'
@@ -96,6 +102,29 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Tarama veya yayın başarısız olursa Telegram'a bir kez haber verir (arıza sürdükçe tekrar etmez).
+  # Kaynak koda ihtiyaç duymaz: en olası arıza, gizli depoya erişen token'ın süresinin dolmasıdır.
+  alert:
+    needs: [scan, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || exit 0
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/zerohour.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0].conclusion' || true)
+          if [ "$prev" = "failure" ]; then echo "Bu arıza daha önce bildirildi."; exit 0; fi
+          text="ZeroHour: tarama başarısız oldu. Site son başarılı haliyle açık, yeni zafiyetler gelmiyor. Sık neden: CORE_TOKEN süresinin dolması. Ayrıntı: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          curl -sS --max-time 20 -o /dev/null -w "telegram: %{http_code}\n" \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$text" \
+            "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage"
 
   keepalive:
     if: github.event.schedule == '17 3 1 * *'
