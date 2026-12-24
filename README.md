@@ -1,45 +1,111 @@
 # ZeroHour
 
-**Zafiyet erken uyarı sistemi · Vulnerability early warning**
+**Her gün yüzlerce zafiyet yayımlanıyor. ZeroHour bugün önce hangisine bakmanız gerektiğini söyler.**
 
-**Site:** https://fuatsimsek.github.io/zerohour/ · **English:** https://fuatsimsek.github.io/zerohour/en/
+[Siteyi aç](https://fuatsimsek.github.io/zerohour/) | [English site](https://fuatsimsek.github.io/zerohour/en/) | [README in English](README.en.md) | [Sistem durumu](https://fuatsimsek.github.io/zerohour/durum.html)
 
-ZeroHour, resmi CVE akışını 15 dakikada bir tarar ve bir SOC analistinin ilk sorduğu soruları tek
-sayfada cevaplar: Sahada istismar ediliyor mu? Çalışan bir PoC var mı, ne kadar güvenilir? Hangi
-sürüm düzeltiyor, yama nasıl uygulanır?
+[![Tarama](https://github.com/fuatsimsek/zerohour/actions/workflows/zerohour.yml/badge.svg)](https://github.com/fuatsimsek/zerohour/actions/workflows/zerohour.yml)
+
+![ZeroHour ana sayfası](docs/ana-sayfa.jpg)
+
+ZeroHour, resmi CVE listesini 15 dakikada bir tarayan ücretsiz bir zafiyet erken uyarı sistemidir. SOC ve
+blue team için yapıldı. Her önemli zafiyet için şu soruların cevabını tek sayfada verir:
+
+- Saldırılarda gerçekten kullanılıyor mu, ne zamandan beri?
+- Çalışan bir istismar kodu var mı, ne kadar güvenilir?
+- Hangi sürüm düzeltiyor, yama nasıl uygulanır?
+- SIEM'de ne aramalıyım?
+
+## Ne işinize yarar?
+
+| Bunu istiyorsanız | Buraya bakın |
+|---|---|
+| Bugün acil bir şey var mı? | [Ana sayfa](https://fuatsimsek.github.io/zerohour/) |
+| Yalnızca kullandığım ürünler | Ana sayfada **Benim ürünlerim**. Liste tarayıcınızda kalır, kimseye gönderilmez |
+| Ekibe veya yöneticiye özet | [Bülten](https://fuatsimsek.github.io/zerohour/bulten.html), tek tıkla metin olarak kopyalanır |
+| Bir üreticinin zafiyetleri | [Üreticiler](https://fuatsimsek.github.io/zerohour/ureticiler.html), her birinin ayrı takip adresi var |
+| SIEM kuralı | [Tespit](https://fuatsimsek.github.io/zerohour/tespit.html): Sigma, Splunk, QRadar ve Sentinel |
+| Yeni zafiyetten haberdar olmak | [Takip et](https://fuatsimsek.github.io/zerohour/takip.html) |
+| Veriyi programla çekmek | [Veri ve API](https://fuatsimsek.github.io/zerohour/veri.html), anahtar gerekmez |
+| KEV, EPSS, SSVC ne demek? | [Nasıl çalışır?](https://fuatsimsek.github.io/zerohour/yontem.html) |
+
+## Bir makalede ne var?
+
+![Örnek makale](docs/makale.jpg)
+
+- **Ne zamana ait olduğu.** "Eski zafiyet, güncel saldırı" gibi tek cümle ve her gelişmenin tarihini veren zaman çizelgesi.
+- **Öncelik puanı ve gerekçesi.** 0-100 arası; 85 ve üstü acil.
+- **Yama rehberi.** Düzeltilmiş sürümler, adım adım uygulama, açık kaynak paketlerde hazır komutlar.
+- **SOC için yapılacaklar**, tespit kuralları ve MITRE ATT&CK eşlemesi.
+- **PoC listesi**, her birinin güven seviyesiyle.
+- **Kaynağından doğrulama bağlantıları.** CVE kaydı, NVD, CISA KEV, EPSS ve ham veri.
+- **Olay kaydı için özet.** Tek tıkla kopyalanır.
 
 ## Nasıl çalışır?
 
-| Adım | Ne yapar | Kaynak |
-|---|---|---|
-| Yakala | Yeni ve güncellenen CVE kayıtlarını bulur (NVD analizini beklemez) | CVE Program, cvelistV5 |
-| Zenginleştir | Aktif istismar, istismar olasılığı, CVSS ve CISA'nın SSVC değerlendirmesi | CISA KEV, CISA Vulnrichment, FIRST EPSS |
-| PoC ara | Herkese açık istismar kodlarını toplar ve her birine **güven seviyesi** verir | PoC-in-GitHub, trickest/cve, Exploit-DB, Metasploit, Nuclei |
-| Yama | Düzeltilmiş sürümler, adım adım uygulama, açık kaynak paketlerde komutlar | CVE kaydı, üretici çözümü, GitHub Advisory Database |
-| Yayımla | Türkçe/İngilizce makale, RSS, JSON API, isteğe bağlı Telegram uyarısı | — |
+```mermaid
+flowchart LR
+  A[Resmi CVE listesi] --> B[Tarama, 15 dakikada bir]
+  K[CISA KEV ve SSVC] --> B
+  E[FIRST EPSS] --> B
+  P[PoC kaynakları, Metasploit, Nuclei] --> B
+  B --> S{Öncelik puanı}
+  S -->|önemli| M[Makale, Türkçe ve İngilizce]
+  S -->|diğerleri| L[Tüm CVE'ler listesi]
+  M --> W[Site, RSS, JSON, CSV]
+  M -->|acil| T[Telegram uyarısı]
+  M -->|dönüşümlü yeniden kontrol| B
+```
 
-**PoC güveni:** Metasploit modülleri, Nuclei şablonları ve Exploit-DB'nin doğruladığı kayıtlar
-yüksek güvenlidir. GitHub depoları yıldız sayısı, kod içerip içermediği, boyutu, yaşı ve sahte
-PoC'lerde sık görülen ifadeler (şifreli arşiv, hazır `.exe`, Telegram bağlantısı vb.) üzerinden
-değerlendirilir; GitHub'dan kaldırılmış depolar işaretlenir. Kod çalıştırılmaz ve içerik doğrulanmaz.
+NVD'nin incelemesi beklenmez. Yayımlanmış makaleler de yeniden kontrol edilir: istismar kodu veya saldırı sonradan
+ortaya çıkarsa makale güncellenir ve listenin başına gelir.
 
-**Doğrulanabilirlik:** Her makalede bilgilerin kaynağına giden bağlantılar (CVE kaydı, NVD, ham
-CVE JSON, CISA KEV, EPSS) ve ZeroHour'un zafiyeti CVE yayımından ne kadar sonra yakaladığı yazar.
+**Puanı en çok ne yükseltir?** Sırasıyla: sahada istismar (CISA KEV), CISA'nın aktif istismar bildirimi, Metasploit modülü,
+güvenilir PoC ve yüksek EPSS. CVSS tek başına yetmez. CVSS'i 10 olan ama kimsenin kullanmadığı bir zafiyet, CVSS'i 8 olup
+bugün saldırılarda kullanılandan daha az acildir.
 
-**Makine tarafından okunur akış:** [`api/latest.json`](https://fuatsimsek.github.io/zerohour/api/latest.json)
-(SIEM/SOAR entegrasyonu için) · RSS: [`rss.xml`](https://fuatsimsek.github.io/zerohour/rss.xml),
-[`en/rss.xml`](https://fuatsimsek.github.io/zerohour/en/rss.xml)
+**PoC güveni.** İnternetteki PoC'lerin bir kısmı sahtedir, bazıları zararlı yazılım taşır. ZeroHour kodu çalıştırmaz;
+kaynağa, depo bilgilerine ve sahte PoC'lerde sık görülen işaretlere bakarak her birine güven seviyesi verir.
 
-## About (English)
+## Veriyi kullanmak
 
-ZeroHour watches the official CVE feed every 15 minutes, enriches each record with CISA KEV,
-EPSS, SSVC and public exploits, rates every PoC by confidence, and publishes bilingual advisories
-with patch steps, an RSS feed and a JSON API.
+| Adres | İçerik |
+|---|---|
+| [`api/latest.json`](https://fuatsimsek.github.io/zerohour/api/latest.json) | En yeni 300 makale |
+| [`api/kev.json`](https://fuatsimsek.github.io/zerohour/api/kev.json) | Yalnızca sahada istismar edilenler |
+| [`api/latest.csv`](https://fuatsimsek.github.io/zerohour/api/latest.csv) | Tablo olarak (Excel, SIEM listesi) |
+| `api/cve/CVE-….json` | Tek CVE'nin ayrıntısı |
+| [`rss.xml`](https://fuatsimsek.github.io/zerohour/rss.xml), [`rss-acil.xml`](https://fuatsimsek.github.io/zerohour/rss-acil.xml), [`rss-kev.xml`](https://fuatsimsek.github.io/zerohour/rss-kev.xml) | Okuyucu uygulamalar için |
 
-## Bu depo
+```powershell
+# Sahada istismar edilenlerden kendi üreticilerim
+$z = Invoke-RestMethod https://fuatsimsek.github.io/zerohour/api/kev.json
+$z.items | Where-Object { $_.vendor -match 'Microsoft|Cisco|Fortinet' } | Select-Object cve, score, kev_due, url_tr
+```
 
-Bu depo yalnızca çalıştırıcıyı (`.github/workflows/zerohour.yml`) barındırır ve siteyi GitHub Pages
-üzerinden yayımlar. Kaynak kod gizlidir. Güvenlik bildirimi için [SECURITY.md](SECURITY.md).
+Alanların tam listesi ve Python örneği [Veri ve API](https://fuatsimsek.github.io/zerohour/veri.html) sayfasında.
 
-© 2026 Fuat Şimşek. Tüm hakları saklıdır. Veriler kendi sahiplerinin koşullarına tabidir: CVE®
-kayıtları CVE Program'a, KEV/SSVC CISA'ya, EPSS FIRST'e aittir.
+## Sık sorulanlar
+
+**Ücretli mi?** Hayır. Üyelik, anahtar veya reklam yok.
+
+**"Takip et" adresini açınca dosya iniyor, neden?** RSS adresleri tarayıcı için değil, Feedly gibi okuyucu uygulamalar
+içindir. Nasıl ekleneceği üç adımda [Takip et](https://fuatsimsek.github.io/zerohour/takip.html) sayfasında yazıyor.
+
+**Yapay zekâ mı yazıyor?** Hayır. Metinler kaynak veriden şablonla üretilir; her bilginin kaynağına bağlantı verilir.
+
+**Tespit kuralları doğrudan kullanılabilir mi?** Hayır, taslaktır. Zafiyete özel değildir ve canlı bir SIEM üzerinde
+denenmemiştir. Kendi ortamınızda deneyip istisna ekleyin.
+
+**Beni izliyor mu?** Hayır. Çerez, ziyaretçi takibi ve sunucu tarafında çalışan kod yok.
+
+**Bir bilgi yanlışsa?** [Hata bildirin](https://github.com/fuatsimsek/zerohour/issues/new/choose). Kararlarınızı her zaman
+üreticinin bildirimiyle doğrulayın.
+
+## Bu depo hakkında
+
+Burada yalnızca siteyi yayımlayan çalıştırıcı ve belgeler bulunur; kaynak kod gizlidir. Değişiklikler
+[CHANGELOG.md](CHANGELOG.md) dosyasında. Güvenlik açığı bildirmek için [SECURITY.md](SECURITY.md).
+
+© 2026 Fuat Şimşek. Tüm hakları saklıdır. Veriler kendi sahiplerinin koşullarına tabidir: CVE kayıtları CVE Program'a,
+KEV ve SSVC CISA'ya, EPSS FIRST'e aittir. CVE, MITRE'nin tescilli markasıdır.
