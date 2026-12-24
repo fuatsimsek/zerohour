@@ -1,0 +1,25 @@
+name: Hatalı bilgi / Wrong data
+description: Bir makalede yanlış veya eksik bilgi var / An article has wrong or missing data
+labels: ["veri"]
+body:
+  - type: input
+    id: cve
+    attributes:
+      label: CVE
+      placeholder: CVE-2026-12345
+    validations:
+      required: true
+  - type: textarea
+    id: ne
+    attributes:
+      label: Yanlış olan ne? / What is wrong?
+    validations:
+      required: true
+  - type: input
+    id: kaynak
+    attributes:
+      label: Doğrusunu gösteren kaynak / Source that shows the correct data
+      placeholder: https://
+  - type: markdown
+    attributes:
+      value: "Bu sayfa herkese açıktır; kurumunuza ait bilgi yazmayın. / This page is public; do not include information about your organisation."

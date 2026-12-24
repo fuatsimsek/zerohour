@@ -1,0 +1,10 @@
+name: Öneri / Suggestion
+description: Eksik gördüğünüz bir özellik veya kaynak / A feature or source you are missing
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Ne işinize yarardı? / What would help you?
+    validations:
+      required: true
